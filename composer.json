@@ -82,16 +82,5 @@
         }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true,
-    "repositories": [{
-        "name": "transbank-sandbox",
-        "type": "path",
-        "url": "../transbank-sandbox",
-        "options": {
-            "symlink": true,
-            "versions": {
-                "sextanet/transbank-sandbox": "0.1.0"
-            }
-        }
-    }]
+    "prefer-stable": true
 }
