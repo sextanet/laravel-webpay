@@ -2,6 +2,14 @@
 
 All notable changes to `laravel-webpay` will be documented in this file.
 
+## 2.0.4 - 2026-12-06
+
+### What's Changed
+
+* feat: add sandbox support by @sebacarrasco93 in https://github.com/sextanet/laravel-webpay/pull/29
+
+**Full Changelog**: https://github.com/sextanet/laravel-webpay/compare/2.0.2...2.0.4
+
 ## 2.0.3 - 2026-12-06
 
 ### What's Changed
