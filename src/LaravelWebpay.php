@@ -6,8 +6,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 use SextaNet\LaravelWebpay\Exceptions\MissingProductionKeys;
+use SextaNet\LaravelWebpay\Exceptions\SandboxNotInstalled;
 use SextaNet\LaravelWebpay\Models\WebpayOrder;
 use SextaNet\LaravelWebpay\Traits\StoreDB;
+use SextaNet\TransbankSandbox\TransbankSandbox;
+use SextaNet\TransbankSandbox\WebpaySandbox;
+use Transbank\Contracts\RequestService;
+use Transbank\Webpay\Options;
 use Transbank\Webpay\WebpayPlus\Transaction;
 
 class LaravelWebpay
@@ -16,10 +21,40 @@ class LaravelWebpay
 
     protected static string $commerce_code = '597055555532';
 
+    protected const REQUEST_SERVICE = 'laravel-webpay.request-service';
+
     use StoreDB;
+
+    public static function useRequestService(?RequestService $service): void
+    {
+        $service
+            ? app()->instance(static::REQUEST_SERVICE, $service)
+            : app()->forgetInstance(static::REQUEST_SERVICE);
+    }
+
+    public static function fakeSandbox(): WebpaySandbox
+    {
+        if (! class_exists(TransbankSandbox::class)) {
+            throw new SandboxNotInstalled;
+        }
+
+        $sandbox = TransbankSandbox::enable();
+
+        if (! app()->bound(static::REQUEST_SERVICE)) {
+            static::useRequestService($sandbox->requestService());
+
+            $sandbox->whenDisabled(fn () => static::useRequestService(null));
+        }
+
+        return new WebpaySandbox($sandbox);
+    }
 
     public static function instance(): Transaction
     {
+        if (app()->bound(static::REQUEST_SERVICE)) {
+            return new Transaction(new Options(static::$api_key, static::$commerce_code, Options::ENVIRONMENT_INTEGRATION), app(static::REQUEST_SERVICE));
+        }
+
         return config('webpay.in_production')
             ? static::createTransactionForProduction()
             : static::createTransactionForIntegration();
@@ -78,6 +113,8 @@ class LaravelWebpay
         $store = static::storeResponse($commit);
 
         if ($commit->isApproved()) {
+            static::forgetUrls();
+
             return static::responseApproved($store);
         }
 
@@ -113,14 +150,24 @@ class LaravelWebpay
 
     public static function setUrlByType(string $type, string $url): void
     {
-        session()->flash($type, $url);
+        session()->put($type, $url);
     }
 
     public static function getUrlByType(string $type): ?RedirectResponse
     {
-        return session($type)
-            ? redirect(session($type))
-            : null;
+        $url = session()->pull($type);
+
+        static::forgetUrls();
+
+        return $url ? redirect($url) : null;
+    }
+
+    public static function forgetUrls(): void
+    {
+        session()->forget([
+            config('webpay.sessions.cancelled_url'),
+            config('webpay.sessions.rejected_url'),
+        ]);
     }
 
     public static function setCancelledUrl(string $url): void
