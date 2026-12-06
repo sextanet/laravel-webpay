@@ -5,6 +5,7 @@ namespace SextaNet\LaravelWebpay\Tests;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Orchestra\Testbench\TestCase as Orchestra;
 use SextaNet\LaravelWebpay\LaravelWebpayServiceProvider;
+use SextaNet\TransbankSandbox\TransbankSandboxServiceProvider;
 
 class TestCase extends Orchestra
 {
@@ -21,6 +22,7 @@ class TestCase extends Orchestra
     {
         return [
             LaravelWebpayServiceProvider::class,
+            TransbankSandboxServiceProvider::class,
         ];
     }
 
@@ -35,6 +37,7 @@ class TestCase extends Orchestra
     public function getEnvironmentSetUp($app)
     {
         config()->set('database.default', 'testing');
+        config()->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
 
         $this->migrate('create_webpay_orders_table.php');
         $this->migrate('create_webpay_responses_table.php');

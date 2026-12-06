@@ -31,7 +31,8 @@
         "pestphp/pest-plugin-laravel": "^4.0",
         "phpstan/extension-installer": "^1.3",
         "phpstan/phpstan-deprecation-rules": "^1.1",
-        "phpstan/phpstan-phpunit": "^1.3"
+        "phpstan/phpstan-phpunit": "^1.3",
+        "sextanet/transbank-sandbox": "^0.1"
     },
     "autoload": {
         "psr-4": {
@@ -81,5 +82,16 @@
         }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [{
+        "name": "transbank-sandbox",
+        "type": "path",
+        "url": "../transbank-sandbox",
+        "options": {
+            "symlink": true,
+            "versions": {
+                "sextanet/transbank-sandbox": "0.1.0"
+            }
+        }
+    }]
 }
