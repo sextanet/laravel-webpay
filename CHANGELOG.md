@@ -2,6 +2,18 @@
 
 All notable changes to `laravel-webpay` will be documented in this file.
 
+## 2.0.3 - 2026-12-06
+
+### What's Changed
+
+* feat: release 2.0.0 by @sebacarrasco93 in https://github.com/sextanet/laravel-webpay/pull/19
+* chore: prepare to release 2.0.0 by @sebacarrasco93 in https://github.com/sextanet/laravel-webpay/pull/20
+* update: stefanzweifel/git-auto-commit-action@v7 by @sebacarrasco93 in https://github.com/sextanet/laravel-webpay/pull/23
+* merge: dev into 2.x by @sebacarrasco93 in https://github.com/sextanet/laravel-webpay/pull/24
+* chore: prepare to release 2.0.2 by @sebacarrasco93 in https://github.com/sextanet/laravel-webpay/pull/25
+
+**Full Changelog**: https://github.com/sextanet/laravel-webpay/compare/2.0.1...2.0.3
+
 ## 2.0.2 - 2026-04-13
 
 ### What's Changed
