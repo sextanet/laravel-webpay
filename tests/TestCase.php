@@ -37,6 +37,7 @@ class TestCase extends Orchestra
     public function getEnvironmentSetUp($app)
     {
         config()->set('database.default', 'testing');
+        config()->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
 
         $this->migrate('create_webpay_orders_table.php');
         $this->migrate('create_webpay_responses_table.php');

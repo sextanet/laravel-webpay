@@ -55,7 +55,7 @@ class LaravelWebpay
             return new Transaction(new Options(static::$api_key, static::$commerce_code, Options::ENVIRONMENT_INTEGRATION), app(static::REQUEST_SERVICE));
         }
 
-        return config('webpay.transaction_instance')
+        return config('webpay.in_production')
             ? static::createTransactionForProduction()
             : static::createTransactionForIntegration();
     }
@@ -113,6 +113,8 @@ class LaravelWebpay
         $store = static::storeResponse($commit);
 
         if ($commit->isApproved()) {
+            static::forgetUrls();
+
             return static::responseApproved($store);
         }
 
@@ -148,14 +150,24 @@ class LaravelWebpay
 
     public static function setUrlByType(string $type, string $url): void
     {
-        session()->flash($type, $url);
+        session()->put($type, $url);
     }
 
     public static function getUrlByType(string $type): ?RedirectResponse
     {
-        return session($type)
-            ? redirect(session($type))
-            : null;
+        $url = session()->pull($type);
+
+        static::forgetUrls();
+
+        return $url ? redirect($url) : null;
+    }
+
+    public static function forgetUrls(): void
+    {
+        session()->forget([
+            config('webpay.sessions.cancelled_url'),
+            config('webpay.sessions.rejected_url'),
+        ]);
     }
 
     public static function setCancelledUrl(string $url): void
