@@ -5,6 +5,7 @@ namespace SextaNet\LaravelWebpay\Tests;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Orchestra\Testbench\TestCase as Orchestra;
 use SextaNet\LaravelWebpay\LaravelWebpayServiceProvider;
+use SextaNet\TransbankSandbox\TransbankSandboxServiceProvider;
 
 class TestCase extends Orchestra
 {
@@ -21,6 +22,7 @@ class TestCase extends Orchestra
     {
         return [
             LaravelWebpayServiceProvider::class,
+            TransbankSandboxServiceProvider::class,
         ];
     }
 
